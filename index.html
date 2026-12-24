@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#f9fafb" />
+<link rel="icon" href="yuye.jpeg" />
+<title>ggpqq.cn · YUYE裕野</title>
+<link rel="preload" as="image" href="sea1.webp">
+<meta name="description" content="YUYE 裕野，在北海读播音。摄影、交互叙事、校园出版和一座海边的博客。">
+<style>
+:root{
+  --bg:#f9fafb; --ink:#14181c; --ink2:#68737d;
+  --accent:#1a9ad6; /* 博客青蓝，只用在句号和手写圈注上 */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;overscroll-behavior-y:none;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
+  -webkit-font-smoothing:antialiased}
+::selection{background:#14181c;color:#fff}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid #14181c;outline-offset:3px;border-radius:8px}
+.track section{height:100vh;height:100svh;height:100dvh;
+  scroll-snap-align:start;scroll-snap-stop:always}
+
+.stage{position:fixed;inset:0;z-index:2;overflow:hidden;perspective:1200px;
+  perspective-origin:50% 46%;pointer-events:none}
+.stage a{pointer-events:auto}
+
+/* 全屏背景图：每页一张，滑动时交叉渐变 + 轻微纵深缩放。
+   冷白底：图片本身左侧平静、右侧有细节，再压一层冷白薄纱——
+   左侧（文字区）最白，往右渐透，黑字清楚、风景不糊 */
+.bgs{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg)}
+.bg{position:absolute;inset:-4%;opacity:0;visibility:hidden;
+  will-change:transform,opacity}
+.bg img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;
+  display:block;filter:saturate(.94) brightness(1.015)}
+.bg::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(100deg,rgba(249,250,251,.74) 0%,rgba(249,250,251,.41) 46%,rgba(249,250,251,.12) 78%),
+    linear-gradient(180deg,rgba(249,250,251,.40) 0%,rgba(249,250,251,.07) 26%,rgba(249,250,251,.07) 74%,rgba(249,250,251,.36) 100%)}
+
+header{position:fixed;top:0;left:0;right:0;z-index:50;
+  padding:16px clamp(20px,4.5vw,48px)}
+.wordmark{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:900;font-size:18px;
+  letter-spacing:.02em;display:inline-flex;align-items:center;gap:9px;min-height:44px;
+  text-shadow:0 1px 14px rgba(255,255,255,.75)}
+.wordmark i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.wordmark .arr{font-family:"Noto Sans SC",sans-serif;font-size:13px;font-weight:700;
+  color:var(--ink2);transition:transform .25s}
+.wordmark:hover .arr{transform:translate(2px,-2px)}
+.wordmark:active{transform:scale(.97)}
+
+/* 文字块：全站一套网格——第一页的左对齐落点、字号层级、留白节奏，
+   后面每一页原样沿用。整块随滚动纵深变形，页与页上下牵连。 */
+.block{position:absolute;top:50%;left:clamp(24px,11vw,170px);z-index:4;
+  width:min(640px,86vw);
+  transform-origin:0 50%;will-change:transform,opacity,filter}
+.title{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:900;
+  font-size:clamp(64px,8.6vw,128px);line-height:1.08;letter-spacing:.02em;
+  text-shadow:0 2px 28px rgba(255,255,255,.6)}
+/* 一行五字的标题按比例收一档，版心宽度与四字标题齐平 */
+.title.wide{font-size:clamp(52px,6.6vw,96px);line-height:1.14}
+.title em{font-style:normal;color:var(--accent)}
+.title .ch{display:inline-block;transform-origin:50% 100%;will-change:transform,opacity}
+/* 标题里的逗号、顿号做标点挤压，不留半个字的空 */
+.title .ch.punct{margin-right:-.42em}
+.sub{font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:clamp(17px,2vw,21px);
+  line-height:1.9;color:rgba(20,24,28,.8);letter-spacing:.04em;
+  margin-top:34px;max-width:27em;text-shadow:0 1px 16px rgba(255,255,255,.7)}
+.circ{position:relative;white-space:nowrap;color:var(--ink);font-weight:700}
+.circ::after{content:"";position:absolute;left:-9%;right:-9%;top:-14%;bottom:-16%;
+  border:1.5px solid var(--accent);
+  border-radius:47% 53% 56% 44%/62% 54% 46% 52%;transform:rotate(-2deg)}
+
+/* 圆点：矢量实现，宽高为真实尺寸逐帧动画（不用 scale 放大，边缘锐利）；
+   黑点全程牵连，末页长成黑色博客圆钮（白字），再往下拉铺满成
+   全屏黑色矩形，白色「加载中」浮现后跳博客 */
+.dot{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;
+  background:#14181c;will-change:transform,width,height;z-index:6}
+/* 小尾巴：3 个小黑点延迟跟随，停下后逐个合并消失，无光晕 */
+.trail{position:absolute;left:50%;top:50%;border-radius:50%;
+  background:#14181c;opacity:0;will-change:transform;z-index:5;pointer-events:none}
+.blog-word{position:absolute;left:50%;top:50%;z-index:7;color:#f5f7f8;text-align:center;
+  width:210px;font-family:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif;font-weight:900;font-size:34px;
+  letter-spacing:.14em;line-height:1.25;opacity:0;will-change:transform,opacity}
+.blog-word small{display:block;font-family:"Noto Sans SC",sans-serif;font-weight:500;
+  font-size:11.5px;letter-spacing:.08em;opacity:.62;margin-top:7px;white-space:nowrap}
+.blog-hit{position:absolute;left:50%;top:50%;width:232px;height:232px;border-radius:50%;
+  transform:translate(-50%,-50%);z-index:8;display:none}
+.pull-hint{position:absolute;left:50%;top:50%;z-index:7;color:var(--ink2);
+  font-size:12.5px;letter-spacing:.32em;text-indent:.32em;font-weight:500;
+  white-space:nowrap;opacity:0;pointer-events:none}
+/* 全屏矩形上的加载中 */
+.loading{position:absolute;left:50%;top:50%;z-index:60;color:#fff;
+  display:flex;flex-direction:column;align-items:center;gap:15px;
+  opacity:0;pointer-events:none;will-change:transform,opacity}
+.loading .ring{width:34px;height:34px;border-radius:50%;
+  border:3px solid rgba(255,255,255,.22);border-top-color:#fff;
+  animation:spin .8s linear infinite}
+.loading-word{font-size:15px;font-weight:500;letter-spacing:.42em;text-indent:.42em}
+.loading small{font-size:11.5px;letter-spacing:.08em;opacity:.55}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loading .ring{animation:none}}
+
+@media (max-width:760px){
+  header{padding:14px 20px}
+  .wordmark{font-size:17px}
+  .block{left:24px;width:calc(100vw - 48px)}
+  .title{font-size:19vw}
+  .title.wide{font-size:15.2vw}
+  .sub{font-size:17.5px;margin-top:28px}
+  .blog-word{font-size:31px;width:196px}
+  .blog-word small{font-size:11px}
+  .blog-hit{width:212px;height:212px}
+}
+:root{--serif:Georgia,"Songti SC",STSong,"Noto Serif CJK SC",serif;--ink:#122a40;--blue:#096db1;--hair:#dce7ef}
+body{font-family:system-ui,"PingFang SC","Microsoft Yahei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}
+#siteHeader{display:flex;align-items:center;justify-content:space-between;font-size:14px;z-index:3}
+#turn{position:fixed;bottom:5vh;left:calc(50% - 23px);width:46px;height:46px;border:1px solid #204e7436;border-radius:50%;font-size:20px;background:#ffffff70}
+#portfolio{scroll-snap-align:start;scroll-snap-stop:always;position:relative;z-index:5;background:#fcfdff;border-radius:34px 34px 0 0;box-shadow:0 -16px 90px #22486812;isolation:isolate}
+.wrap,.mast{width:min(86%,1070px);margin:auto}
+.mast{display:flex;align-items:center;gap:clamp(14px,3vw,40px);height:76px;font-size:14px;position:relative;z-index:2}
+.logo{display:flex;gap:12px;align-items:center;margin-right:auto;font:bold 21px var(--serif)}
+.logo img{width:37px;border-radius:50%}
+#portfolio a:hover,button:hover{color:var(--blue)}
+.hero{position:relative;display:grid;align-items:center;min-height:clamp(520px,78svh,900px);padding:7vh 0;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;pointer-events:none}
+.hero a{pointer-events:auto}
+#portfolio small,dialog small{color:var(--blue);font:500 13px/1.6 ui-monospace,monospace;letter-spacing:.08em}
+#portfolio h2,dialog h2{font:600 clamp(28px,3.6vw,52px)/1.3 var(--serif);margin:20px 0 38px}
+#portfolio .hero h2{font-size:clamp(46px,6.8vw,94px);letter-spacing:-.06em;margin-bottom:24px}
+.hero em{color:#188ece;font-style:normal}
+#portfolio p,dialog p{font-size:clamp(15px,1.32vw,18px);line-height:1.95;color:#52687b;max-width:39em}
+#portfolio section{padding-top:clamp(80px,12vw,155px)}
+#portfolio .pill{display:inline-flex;padding:14px 25px;border-radius:40px;background:var(--ink);color:white;font-size:14px;margin-top:34px;transition:.3s}
+#portfolio .pill:hover{background:var(--blue);transform:translateY(-3px)}
+#zoom,.duo a{overflow:hidden;display:block}
+#zoom{width:100%;border-radius:15px;cursor:zoom-in}
+#picture,.duo img,.sheet img{display:block;width:100%;object-fit:cover;transition:transform .8s}
+#picture{aspect-ratio:2.1}
+#zoom:hover img{transform:scale(1.025)}
+figcaption,.rows a,.paperhead{display:flex;gap:16px;align-items:center;justify-content:space-between}
+figcaption{font-size:14px;padding-top:14px}
+figcaption span{margin-left:auto;color:#677a89;font:12px monospace}
+figcaption button{height:42px;width:42px;border:1px solid var(--hair);border-radius:100%;font-size:20px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:38px}
+.duo img{aspect-ratio:1.65;border-radius:14px;object-position:56% center}
+.duo a:hover img{transform:scale(.98)}
+#portfolio h3,dialog h3{font:600 clamp(19px,2vw,25px)/1.4 var(--serif);margin:18px 0 6px}
+#portfolio .duo p,#portfolio .projects p{font-size:15px}
+.rows a{border-top:1px solid var(--hair);padding:24px 0;transition:padding .25s}
+.rows a:hover{padding-left:9px}
+.rows span{font-size:14px;color:#5e7285}
+#portfolio .rows h3{margin-top:0}
+.sheet{background:#f1f0e9;display:block;width:100%;padding:4%;font:600 clamp(19px,3vw,38px) var(--serif);text-align:left}
+.paperhead{font-size:1.5em;border-bottom:4px double;padding-bottom:12px}
+.sheet img{margin:20px 0;aspect-ratio:3.6}
+.sheet>span:last-child{display:block;font:14px system-ui;margin-top:24px}
+.tools{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:27px 10px;margin:50px 0}
+.tools li{display:flex;align-items:center;gap:10px;font-size:14px}
+.tools :is(svg,img,b){width:40px;height:40px;border-radius:10px}
+.tools b{display:grid;place-items:center;background:#080944;color:#a7aafa;font-size:20px}
+.tools .canva{background:linear-gradient(130deg,#09cbbe,#8249eb);color:white;font:italic 28px Georgia}
+#about>a{color:var(--blue)}
+#journal{min-height:85svh;padding-bottom:12vh;text-align:center}
+#journal .rows{max-width:680px;margin:auto;text-align:left}
+#journal .pull{margin:30px auto;font-size:13px;letter-spacing:.14em}
+dialog{margin:auto;border:0;max-width:90vw;max-height:90dvh;color:var(--ink);border-radius:14px;overscroll-behavior:contain}
+dialog::backdrop{background:#06182dd9}
+dialog img{display:block;width:100%;object-fit:contain;max-height:88dvh}
+.close{position:sticky;top:12px;float:right;margin:12px 12px -54px 0;width:42px;height:42px;border-radius:50%;background:#fff;font-size:26px}
+dialog article{padding:6%;max-width:700px}
+dialog article img{max-height:34vh;object-fit:cover;margin:18px 0}
+dialog article a{color:var(--blue);line-height:3}
+html:has(dialog[open]){overflow:hidden}
+@media(max-width:730px){
+.wrap,.mast{width:89%}.mast{font-size:13px;height:65px;gap:12px}.logo{gap:6px;font-size:16px}.logo img{width:27px}
+.duo{grid-template-columns:1fr}.tools{grid-template-columns:repeat(3,1fr)}.tools li{flex-direction:column;font-size:12px}
+.hero{align-items:end;padding-bottom:12vh;min-height:78svh}
+#picture,.sheet img{aspect-ratio:1.42}.rows span{font-size:12px}figcaption{gap:7px;font-size:13px}
+#portfolio .paperhead small{font-size:10px}.rows a{font-size:15px}
+}
+@media(max-width:360px){.logo img{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-snap-type:none}}
+</style>
+</head>
+<body>
+
+<header id="siteHeader"><a class="wordmark" href="#portfolio"><i></i>裕野　作品集 ↓</a><a href="https://www.ggpqq.cn/blog/">博客 ↗</a><button id="turn" aria-label="下一页">↓</button></header>
+
+<div class="bgs" id="bgs" aria-hidden="true">
+  <div class="bg"><img src="sea1.webp" alt="" fetchpriority="high" /></div>
+  <div class="bg"><img src="sea2.webp" alt="" /></div>
+  <div class="bg"><img src="sea3.webp" alt="" /></div>
+  
+  
+  
+  
+</div>
+
+<div class="stage" id="stage">
+  <section class="block p1">
+    <h1 class="title">YUYE<br />裕野<em>。</em></h1>
+    <p class="sub">传奇太遥远，<span class="circ">良夜已来临</span>。</p>
+  </section>
+
+  <section class="block">
+    <h2 class="title">嗨，我是<br />裕野<em>。</em></h2>
+    <p class="sub">在北海读播音与主持艺术。</p>
+  </section>
+
+  <section class="block">
+    <h2 class="title">从驻马店<br />到北海<em>。</em></h2>
+    <p class="sub">开始在海边，<br />学着把一段话讲给别人听。</p>
+  </section>
+
+  <div class="trail" aria-hidden="true"></div>
+  <div class="trail" aria-hidden="true"></div>
+  <div class="trail" aria-hidden="true"></div>
+  <div class="dot" id="dot"></div>
+</div>
+<div class="track" aria-hidden="true"><section id="first"></section><section></section><section></section></div>
+<main id="portfolio">
+<nav class="mast"><a href="#first" class="logo"><img src="yuye.jpeg" alt="">YUYE</a><a href="#works">作品</a><a href="#play">游叙</a><a href="#about">关于</a><a href="https://www.ggpqq.cn/blog/">博客 ↗</a></nav>
+<div class="hero"><canvas aria-hidden="true"></canvas><div class="wrap">
+<small>北海　 /　 <time id="clock"></time></small>
+<h2>我叫裕野<em>。</em></h2>
+<p>在海边读播音，背着相机去上课。<br>有些故事，我想把结局交给你。</p>
+<a class="pill" href="#works">看我的作品　↓</a></div></div>
+<div class="wrap">
+<section id="works"><small>01　 /　 影像</small><h2>风从铁轨边经过</h2>
+<figure><button id="zoom" aria-label="放大摄影作品"><img id="picture" loading="lazy" src="photo10.webp" alt="铁轨边的蓝色列车"></button><figcaption><a id="caption" href="https://www.ggpqq.cn/rail.html">北海 · 放学以后 ↗</a><span id="count">01 / 04</span><button id="prev" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></figcaption></figure>
+</section>
+<section id="play"><small>02　 /　 游叙</small><h2>可以走进去的故事</h2>
+<div class="duo">
+<a href="https://kangjunshu.github.io/qingchun-renran/"><img loading="lazy" src="summer.webp" alt="蓝天下的两位少年"><h3>青春荏苒　↗</h3><p>一段没能播出的录音，藏在海边校园的广播室。</p></a>
+<a href="https://kangjunshu.github.io/paper-journey-3d/"><img loading="lazy" src="bell.webp" alt="钟楼与毕业生"><h3>人生算式　↗</h3><p>沿一张纸走完十五幕。往回滑，赶上那声下课铃。</p></a>
+</div>
+<div class="rows">
+<a href="https://kangjunshu.github.io/on-air-galgame/">念白 <span>校园广播 · 视觉小说 ↗</span></a>
+<a href="https://kangjunshu.github.io/off-air/">失频 <span>最后一夜 · 视觉小说 ↗</span></a>
+<a href="https://kangjunshu.github.io/on-air/">走进演播室 <span>播音 · 滚动漫画 ↗</span></a>
+</div></section>
+<section id="print"><small>03　 /　 编辑与设计</small><h2>把北海排进一张报纸</h2>
+<button class="sheet" id="read"><span class="paperhead">海岸来信 <small>北海　·　网页样刊　01</small></span><img loading="lazy" src="photo00.webp" alt="北海渔港"><strong>天还没有完全亮，渔港已经醒了。</strong><span>展开阅读　↗</span></button>
+</section>
+<section id="projects"><small>04　 /　 网站与研究</small><h2>网页与田野笔记</h2>
+<div class="rows projects"><a href="https://kangjunshu.github.io/by-press-handbook/"><div><h3>从记录现场，到完成表达</h3><p>北海艺术设计学院记者团 · 视频制作与团队协作培训手册</p></div>↗</a>
+<a href="https://www.ggpqq.cn/sibe/"><div><h3>绣见北疆</h3><p>锡伯族刺绣课题组 · 英文文献筛选、归档与西迁节札记</p></div>↗</a>
+<a href="https://kangjunshu.github.io/ggpqq-home-demo/"><div><h3>裕野个人站 · 初稿</h3><p>七屏水彩，和一颗跟着文字走的句号。保留最初的 Muse 版本。</p></div>↗</a>
+<a href="https://www.ggpqq.cn/blog/"><div><h3>裕野的博客</h3><p>从初三的摘抄到大学的手记，放在同一本不断加页的簿子里。</p></div>↗</a></div>
+</section>
+<section id="about"><small>05　 /　 关于我</small><h2>话筒还开着</h2><p>从河南驻马店来到广西北海，我在北海艺术设计学院读播音与主持艺术，也是校记者团的一员。拍摄结束时，我总想让机器再多录几秒。有人笑了，有人喊了一声「收工」，听起来像那一天真正的落款。</p>
+<ul class="tools"><li><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#001e36" rx="42.5"/><path fill="#31a8ff" d="M57.644 175.035V65.297q0-1.201 1.031-1.202l1.087-.003l1.858-.02l2.582-.051l8.65-.183l9.275-.172q4.893-.085 9.702-.086q13.05 0 21.982 3.263a38.1 38.1 0 0 1 14.34 8.758a33.6 33.6 0 0 1 7.814 12.108a40.2 40.2 0 0 1 2.405 13.824q0 13.741-6.355 22.669a35.9 35.9 0 0 1-16.6 12.756l-.573.21c-6.973 2.601-14.695 3.541-23.164 3.6l-1.316.004l-1.953-.01l-.985-.014l-1.098-.026l-.662-.026l-.402-.021l-.989-.036l-1.209-.025l-1.82-.013l-.405-.001v34.263a1.366 1.366 0 0 1-1.546 1.546H58.847q-1.204.001-1.203-1.374M80.84 84.703v35.792q2.23.173 4.12.172h5.668a40.3 40.3 0 0 0 11.533-1.727l.746-.233a18.5 18.5 0 0 0 8.759-5.668q3.228-3.807 3.344-10.492l.005-.499c.09-3.322-.774-6.6-2.491-9.445a16 16 0 0 0-7.47-6.097a31.8 31.8 0 0 0-12.537-2.146l-2.178.006l-1.374.012l-1.311.017l-1.85.036l-1.35.038l-.701.026l-.937.044l-.798.049l-.455.036l-.393.038l-.173.02zm123.93 29.284a40.2 40.2 0 0 0-9.458-3.442l-.76-.164a54.3 54.3 0 0 0-11.009-1.363l-.926-.011a22.2 22.2 0 0 0-6.44.773a5.8 5.8 0 0 0-3.35 2.146a5.4 5.4 0 0 0-.858 2.92a4.56 4.56 0 0 0 1.03 2.747a11.7 11.7 0 0 0 3.235 2.637l.372.197a72 72 0 0 0 7.556 3.52a75 75 0 0 1 16.4 7.814a24.94 24.94 0 0 1 8.416 8.845a23.6 23.6 0 0 1 2.49 10.99a24.7 24.7 0 0 1-4.122 14.169a27.1 27.1 0 0 1-11.936 9.53q-7.556 3.32-18.557 3.432l-.762.004a70 70 0 0 1-13.556-1.188l-.956-.186a46.3 46.3 0 0 1-10.905-3.435a2.22 2.22 0 0 1-1.202-1.89v-18.718a1.01 1.01 0 0 1 .43-.945a.83.83 0 0 1 .944.086a45.9 45.9 0 0 0 13.223 5.238a54.5 54.5 0 0 0 12.537 1.632q6.009 0 8.844-1.546a4.86 4.86 0 0 0 2.834-4.465q0-2.23-2.576-4.293q-1.08-.864-3.097-1.88l-.643-.316l-.686-.323l-.36-.164l-.754-.334l-.393-.17l-.82-.344l-.427-.175l-.886-.355l-.46-.18l-.953-.367l-.997-.373a63 63 0 0 1-15.199-7.728a26.2 26.2 0 0 1-8.071-9.016a23.7 23.7 0 0 1-2.49-10.905a24.6 24.6 0 0 1 3.606-12.88c2.7-4.27 6.576-7.67 11.163-9.788q7.555-3.776 18.89-3.779a83.6 83.6 0 0 1 13.224.945a34.7 34.7 0 0 1 9.206 2.49c.473.136.854.485 1.03.945c.117.419.174.852.172 1.288v17.345c.025.41-.172.803-.515 1.03a1.66 1.66 0 0 1-1.478 0"/></svg>Photoshop</li><li><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#300" rx="42.5"/><path fill="#ff9a00" d="M124.054 149.79h-39.67l-8.072 25.073a2.02 2.02 0 0 1-2.061 1.546H54.158q-1.718 0-1.202-1.89l34.347-98.918q.515-1.545 1.03-3.52c.45-2.292.68-4.62.687-6.955a1.063 1.063 0 0 1 1.202-1.203h27.306q1.2 0 1.374.86l38.983 109.908q.515 1.72-1.03 1.718h-22.326a1.59 1.59 0 0 1-1.717-1.202zm-33.488-21.638H117.7l-.387-1.277l-.621-2.022l-.443-1.42l-.707-2.236l-1.503-4.707l-1.322-4.173l-3.433-10.87a334 334 0 0 1-2.46-8.138l-.628-2.21l-.734-2.613l-1.12-4.05l-.21-.763h-.171a139 139 0 0 1-3.136 12.23l-2.548 8.196l-1.402 4.528l-1.415 4.584q-.383 1.242-.765 2.456l-.76 2.398l-.756 2.342l-.752 2.284l-.748 2.227q-.372 1.1-.743 2.17zm90.501-46.025a12.46 12.46 0 0 1-9.445-3.778a13.6 13.6 0 0 1-3.607-9.789a12.6 12.6 0 0 1 3.864-9.53a13.27 13.27 0 0 1 9.165-3.697l.366.004q6.183 0 9.704 3.692a13.26 13.26 0 0 1 3.52 9.531a13.4 13.4 0 0 1-3.692 9.79a13.18 13.18 0 0 1-9.508 3.79zm-11.85 92.564V92.603q-.001-1.546 1.374-1.546h21.124q1.373 0 1.374 1.546v82.088q0 1.72-1.374 1.718h-20.952q-1.464 0-1.541-1.542z"/></svg>Illustrator</li><li><svg viewBox="0 0 256 256"><path fill="#00005b" d="M45.333 0h165.334C235.733 0 256 20.267 256 45.333v158.934c0 25.066-20.267 45.333-45.333 45.333H45.333C20.267 249.6 0 229.333 0 204.267V45.333C0 20.267 20.267 0 45.333 0"/><path fill="#99f" d="M60.8 175.04V65.28c0-.747.32-1.173 1.067-1.173l1.548-.003l1.198-.01l.845-.016l.9-.023l.967-.034l.515-.021c.96-.04 1.935-.065 2.93-.086l3.055-.064q.521-.012 1.051-.028l1.07-.035q1.44-.052 2.952-.08l3.093-.055l2.141-.047l1.095-.032c2.204-.07 4.361-.094 6.502-.102l3.204-.004c8.747 0 16 1.066 21.974 3.306A38.1 38.1 0 0 1 131.2 75.52a34 34 0 0 1 7.787 12.16c1.6 4.48 2.453 9.067 2.453 13.867q0 13.76-6.4 22.72c-4.267 5.973-10.24 10.453-17.173 13.013c-7.012 2.578-14.721 3.56-23.128 3.623H91.69l-1.187-.012l-.761-.018l-.448-.019l-.402-.024l-.359-.03a16 16 0 0 0-.692-.052l-.52-.023l-.57-.015l-.951-.013l-1.853-.004v34.24c.106.747-.427 1.387-1.174 1.494H62.08c-.853 0-1.28-.427-1.28-1.387m23.253-90.347v35.84l1.254.09a43 43 0 0 0 2.906.124h5.654c4.16 0 8.32-.64 12.266-1.92c3.414-.96 6.4-2.987 8.747-5.654c2.24-2.666 3.307-6.293 3.307-10.986a17.56 17.56 0 0 0-2.454-9.494c-1.737-2.657-4.161-4.727-7.082-5.928l-.384-.152c-3.947-1.6-8.214-2.24-12.587-2.133l-2.466.003l-1.159.007l-1.107.015l-1.051.024q-.769.02-1.47.058a37 37 0 0 0-.688-.028l-.639-.014l-.3-.002l-.566.003l-.514.014l-.238.01l-.437.025l-.384.03l-.173.016l-.303.035zm72.32 6.187h18.667c1.007 0 1.825.666 2.182 1.549l.058.158c.32.853.533 1.706.64 2.666c.213 1.067.427 2.24.533 3.307l.09 1.032c.07.881.124 1.818.124 2.808a39.7 39.7 0 0 1 10.82-8.849l.593-.324c4.907-2.774 10.56-4.16 16.213-4.16c.747-.107 1.387.426 1.494 1.173v21.227c0 .853-.534 1.173-1.707 1.173c-3.584-.1-7.26.173-10.77.903l-.75.164q-4.64.96-8.96 2.88c-2.027.96-3.947 2.24-5.44 3.946v54.4c0 1.067-.427 1.494-1.387 1.494H157.76c-.853.106-1.6-.427-1.707-1.28v-59.52c0-2.56 0-5.227-.106-8l-.064-2.08l-.086-4.16q-.024-1.04-.064-2.08c0-2.454-.213-4.8-.426-7.254c-.107-.533.213-1.066.746-1.173c0-.091.157-.104.269-.04z"/></svg>Premiere Pro</li><li><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#00005b" rx="42.5"/><path fill="#99f" d="M102.843 149.333H63.172L55.1 174.454a2.02 2.02 0 0 1-1.901 1.547L32.947 176q-1.72 0-1.202-1.89l34.347-98.509l.343-1.035l.114-.354l.23-.74c.114-.382.228-.787.343-1.226c.45-2.291.68-4.62.687-6.955a1.063 1.063 0 0 1 1.202-1.202h27.306q1.2 0 1.374.859l38.983 109.335q.515 1.718-1.03 1.717h-22.326a1.59 1.59 0 0 1-1.717-1.202zm-33.488-21.181h27.134l-.387-1.277l-.621-2.022l-.909-2.896l-1.745-5.467l-1.662-5.254l-3.092-9.789a336 336 0 0 1-2.46-8.138l-.878-3.096l-.948-3.393l-.866-3.147h-.172a139 139 0 0 1-3.136 12.23l-1.16 3.723l-2.79 9l-1.414 4.585q-.383 1.242-.765 2.456l-.76 2.398l-.756 2.342l-.752 2.284l-.748 2.227q-.559 1.65-1.113 3.234m130.518 11.404h-33.831a24.1 24.1 0 0 0 3.263 9.461a17.67 17.67 0 0 0 7.813 6.44a32.6 32.6 0 0 0 13.653 2.676a62 62 0 0 0 11.077-1.216a40.8 40.8 0 0 0 9.523-2.482q.859-.685.86.858v16.315c.028.445-.061.889-.259 1.288c-.196.312-.46.576-.772.773a43.7 43.7 0 0 1-10.64 3.17a75.5 75.5 0 0 1-15.113 1.287q-11.814 0-19.917-3.545l-.52-.233a36.4 36.4 0 0 1-13.394-10.132a39.7 39.7 0 0 1-7.385-13.996A55.1 55.1 0 0 1 142 134.678a54.1 54.1 0 0 1 2.662-16.916a44.2 44.2 0 0 1 7.985-14.597a38.4 38.4 0 0 1 12.88-10.133c5.037-2.46 10.991-3.343 17.86-3.343a38.8 38.8 0 0 1 16.573 3.263a29.2 29.2 0 0 1 11.248 8.495a39 39 0 0 1 6.354 12.107a43.2 43.2 0 0 1 2.061 13.052q0 3.78-.257 6.87l-.153 1.764l-.16 1.674l-.095.848l-.022.179a1.556 1.556 0 0 1-1.545 1.374l-.471.01l-.587.03l-.457.033l-1.068.091l-.938.093q-.383.04-.795.075l-.851.067l-.909.06l-.965.05l-1.022.043l-.533.018l-1.107.03c-1.095.027-2.217-.041-3.368-.125l-1.746-.128a40 40 0 0 0-2.7-.106m-33.831-15.645h23.386l1.992-.013l1.354-.019l.877-.02l.984-.034a6 6 0 0 0 2.49-.825v-1.03a13.7 13.7 0 0 0-.686-3.95a14.03 14.03 0 0 0-13.91-9.79a14.92 14.92 0 0 0-14.169 8.072a24.8 24.8 0 0 0-2.318 7.61"/></svg>After Effects</li><li><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#49021f" rx="42.5"/><path fill="#f36" d="M92.969 65.297v109.394q0 1.718-1.546 1.718h-20.78q-1.376 0-1.373-1.718V65.297q0-1.373 1.545-1.374h20.78a1.215 1.215 0 0 1 1.385 1.233zm62.586 112.818l-1.106.011a53.2 53.2 0 0 1-22.926-4.808a36.45 36.45 0 0 1-16.057-14.512q-5.698-9.464-5.836-23.59l-.003-.71a44.84 44.84 0 0 1 5.84-22.497a42.87 42.87 0 0 1 16.443-16.183l.558-.304q11.16-6.182 26.962-6.182l.222.001l.493.011l.558.022l.623.032l.687.043l.751.055l1.697.139l.464.04v-33.83q0-1.201 1.03-1.203h21.639a.91.91 0 0 1 1.03 1.03v101.495a85 85 0 0 0 .258 6.354l.162 2.214l.143 2.061l.124 1.907a1.775 1.775 0 0 1-1.03 1.718a85.2 85.2 0 0 1-17.345 5.151a93 93 0 0 1-15.38 1.535m9.37-21.284v-46.883a17 17 0 0 0-2.833-.515a34 34 0 0 0-3.521-.172c-4.168-.041-8.286.9-12.021 2.748a23.5 23.5 0 0 0-9.016 7.9q-3.522 5.151-3.521 13.567a30.3 30.3 0 0 0 1.803 10.99a20.9 20.9 0 0 0 4.809 7.557a18.3 18.3 0 0 0 7.213 4.293a28.3 28.3 0 0 0 8.844 1.375q2.403 0 4.465-.173a18.4 18.4 0 0 0 3.248-.54z"/></svg>InDesign</li><li><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#001e36" rx="42.5"/><path fill="#31a8ff" d="M134.443 176.409H66.78q-1.719 0-1.717-1.89V65.47a1.366 1.366 0 0 1 1.545-1.546H87.56a1.064 1.064 0 0 1 1.202 1.203v89.645h49.287q1.545 0 1.203 1.545l-3.092 18.547a1.64 1.64 0 0 1-.687 1.288a2.3 2.3 0 0 1-1.03.258m17-85.352h18.719c1.044.01 1.956.71 2.232 1.718a8.3 8.3 0 0 1 .86 2.404q.358 1.659.514 3.349q.17 1.803.172 3.864a40.1 40.1 0 0 1 11.42-9.188a32.15 32.15 0 0 1 15.886-3.864a1.366 1.366 0 0 1 1.545 1.546v20.78q0 1.203-1.717 1.202a43.36 43.36 0 0 0-20.179 3.606a18.2 18.2 0 0 0-5.753 3.95v54.44q0 1.545-1.374 1.545h-20.78a1.517 1.517 0 0 1-1.717-1.717v-59.077q0-2.157-.028-4.457l-.035-2.334q-.01-.593-.023-1.194a418 418 0 0 0-.178-6.263l-.08-2.066a54.5 54.5 0 0 0-.686-7.041a.987.987 0 0 1 1.075-1.227z"/></svg>Lightroom</li><li><b>Au</b>Audition</li><li><img src="final.png" alt="">Final Cut Pro</li><li><b class="canva">C</b>可画</li><li><img src="cut.jpg" alt="">剪映</li></ul>
+<a href="https://www.ggpqq.cn/about/#comments">给我留言 ↗</a></section>
+<section id="journal"><small>06　 /　 近作</small><h2>再往下，是博客。</h2><div class="rows">
+<a href="https://www.ggpqq.cn/paper/">毕业那天，钟走了三秒 <span>12.24 ↗</span></a><a href="https://www.ggpqq.cn/fuyou/">夜已深，耳机里还有人 <span>12.24 ↗</span></a><a href="https://www.ggpqq.cn/xian/">在长安，等你下课 <span>12.24 ↗</span></a></div>
+<a class="pill" href="https://www.ggpqq.cn/blog/">进入博客　↗</a><p class="pull">继续上滑，翻到近作</p></section></div></main>
+<dialog id="viewer"><button aria-label="关闭" class="close">×</button><img alt="摄影大图"></dialog>
+<dialog id="issue"><button aria-label="关闭" class="close">×</button><article><h2>海岸来信</h2><small>北海 · 影像随笔　／　网页样刊</small>
+<h3>向海而生</h3><img loading="lazy" src="photo00.webp" alt="船只从北海渔港出发"><p>有人检查渔网，有人搬上冰块、粮食和淡水。发动机响起，船一艘接着一艘离开港湾，慢慢驶向北部湾。</p><a href="https://www.ggpqq.cn/sea.html">读原文 ↗</a>
+<h3>放学以后</h3><img loading="lazy" src="photo11.webp" alt="蓝白相间的列车"><p>风从里面穿过去，细碎的花一阵一阵地晃。蓝白相间的列车停在围栏后面，阳光落得很满，像某个被悄悄拉长的下午。</p><a href="https://www.ggpqq.cn/rail.html">读原文 ↗</a></article></dialog>
+<script>
+(function(){
+"use strict";
+var blocks = Array.prototype.slice.call(document.querySelectorAll(".block"));
+var bgs = Array.prototype.slice.call(document.querySelectorAll(".bg"));
+var stage  = document.getElementById("stage");
+var dot    = document.getElementById("dot");
+var trails = Array.prototype.slice.call(document.querySelectorAll(".trail"));
+var siteHeader = document.getElementById("siteHeader");
+var N = blocks.length; var titleChars = blocks.map(function(block){
+  var title = block.querySelector(".title"), chars = [];
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(child){
+      if(child.nodeType === 3){
+        var frag = document.createDocumentFragment();
+        child.textContent.split("").forEach(function(c){
+          var s = document.createElement("span");
+          s.className = (c === "，" || c === "、") ? "ch punct" : "ch";
+          s.textContent = c;
+          frag.appendChild(s); chars.push(s);
+        });
+        node.replaceChild(frag, child);
+      } else if(child.nodeType === 1 && child.tagName !== "BR"){
+        walk(child);
+      }
+    });
+  })(title);
+  return chars;
+});
+
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function smooth(t){ return t*t*(3-2*t); }
+
+/* 圆点 [x vw, y vh, 直径 px]：真实尺寸动画（矢量锐边）。
+   第一页落点不动；之后只在文字下方左右两条网格线上横移，
+   末页长成博客圆钮 */
+var DOT_DESKTOP = [
+  [38,32,12],[-39,26,12],[39,26,12],[-39,26,12],[39,26,12],[-39,26,12],[14,14,228]
+];
+var DOT_MOBILE = [
+  [38,36,12],[-43,23,12],[43,23,12],[-43,23,12],[43,23,12],[-43,23,12],[0,15,204]
+];
+/* 小尾巴：依次变小、延迟跟随 */
+var TRAIL_SIZE = [8, 5.5, 3.5];
+var TRAIL_LAG  = [0.32, 0.26, 0.20];
+var TRAIL_ALPHA = [0.9, 0.62, 0.42];
+var trailPos = [null, null, null];
+var trailDist = 0;
+/* 文字块纵向落点 vh：每页同一落点，垂直居中偏上，标题顶边齐平；
+   第一页去掉 folio 后下调约 2vh，标题落点与原来一致；末页上移与圆钮成组 */
+var BLOCK_Y_DESKTOP = [-2,-2,-2,-2,-2,-2,-16];
+var BLOCK_Y_MOBILE  = [0,-1,-1,-1,-1,-1,-15];
+
+function keyframe(frames, p){
+  var i = clamp(Math.floor(p), 0, frames.length - 2);
+  var t = smooth(clamp(p - i, 0, 1));
+  var a = frames[i], b = frames[i + 1], out = [];
+  for(var k = 0; k < a.length; k++) out.push(lerp(a[k], b[k], t));
+  return out;
+}
+function key1(vals, p){
+  var i = clamp(Math.floor(p), 0, vals.length - 2);
+  return lerp(vals[i], vals[i + 1], smooth(clamp(p - i, 0, 1)));
+}
+
+var target = 0, shown = -1, vel = 0;
+var armed = false, jumping = false;
+var busy=false,reduced=matchMedia('(prefers-reduced-motion:reduce)');
+function schedule(){if(!busy){busy=true;requestAnimationFrame(loop)}}
+function readProgress(){schedule();
+  target = clamp(window.scrollY / (window.innerHeight || 1), 0, N);
+}
+function render(p){
+  var mobile = window.innerWidth <= 760;
+
+  /* 背景交叉渐变：相邻两页透明度此消彼长，带轻微纵深缩放与反向视差；
+     末页下拉时背景停在第 7 页，由黑色矩形盖过去 */
+  var bp = clamp(p, 0, N - 1);
+  for(var bi = 0; bi < bgs.length; bi++){
+    var bd = bp - bi, bad = Math.abs(bd);
+    if(bad >= 1){ bgs[bi].style.opacity = 0; bgs[bi].style.visibility = "hidden"; continue; }
+    bgs[bi].style.visibility = "visible";
+    bgs[bi].style.opacity = smooth(1 - bad).toFixed(3);
+    bgs[bi].style.transform =
+      "translate3d(0," + (bd * -16).toFixed(1) + "px,0) scale(" +
+      (1.075 - 0.075 * (1 - bad)).toFixed(4) + ")";
+  }
+
+  for(var i = 0; i < N; i++){
+    var d = p - i, ad = Math.abs(d), el = blocks[i];
+    if(ad >= 1){
+      el.style.opacity = 0; el.style.visibility = "hidden";
+      continue;
+    }
+    el.style.visibility = "visible";
+    var scale = d < 0 ? lerp(1, 0.7, ad) : lerp(1, 1.9, Math.pow(ad, 1.35));
+    var blur = Math.pow(ad, 1.6) * 10;
+    var by = key1(mobile ? BLOCK_Y_MOBILE : BLOCK_Y_DESKTOP, p);
+    el.style.transform =
+      "translate3d(0,calc(-50% + " + (by - d * 22).toFixed(2) + "vh),0)" +
+      " rotateX(" + (d * -11).toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+    el.style.opacity = clamp(1 - Math.pow(ad, 2.2) * 1.12, 0, 1).toFixed(3);
+    el.style.filter = blur > 0.15 ? "blur(" + blur.toFixed(1) + "px)" : "none";
+
+    var chars = titleChars[i], m = chars.length;
+    for(var c = 0; c < m; c++){
+      var ed = d < 0 ? d * (1 + c * 0.13) : d * (1 + (m - 1 - c) * 0.1);
+      var ead = Math.abs(ed);
+      chars[c].style.transform =
+        "translate3d(0," + (-ed * 6).toFixed(2) + "vh,0) rotateX(" +
+        (ed * -34).toFixed(1) + "deg) scale(" +
+        (ed < 0 ? lerp(1, 0.78, Math.min(ead, 1)) : lerp(1, 1.25, Math.min(ead, 1))).toFixed(3) + ")";
+      chars[c].style.opacity = clamp(1 - ead * 1.5, 0, 1).toFixed(3);
+    }
+  }
+
+  /* 圆点矢量尺寸动画；末页后再下拉（p 从 N-1 到 N）：
+     圆钮扩大、圆角收至 0，铺满成全屏矩形 */
+  var dt = keyframe(mobile ? DOT_MOBILE : DOT_DESKTOP, clamp(p, 0, N - 1));
+  var pullT = clamp(p - (N - 1), 0, 1);
+  var pullE = smooth(pullT);
+  var stageW = stage.clientWidth || window.innerWidth;
+  var stageH = stage.clientHeight || window.innerHeight;
+  var dotX = lerp(dt[0], 0, pullE), dotY = lerp(dt[1], 0, pullE);
+  var dotW = dt[2];
+  var dotH = dt[2];
+  var dotR = lerp(dt[2] / 2, 0, smooth(clamp(pullT * 1.15, 0, 1)));
+  dot.style.width = dotW.toFixed(1) + "px";
+  dot.style.height = dotH.toFixed(1) + "px";
+  dot.style.borderRadius = dotR.toFixed(1) + "px";
+  dot.style.transform =
+    "translate3d(calc(-50% + " + dotX.toFixed(2) + "vw),calc(-50% + " + dotY.toFixed(2) + "vh),0)";
+  /* 下拉铺满时黑圆钮沉到纯黑矩形，白色加载中浮现 */
+  var dotDark = smooth(clamp((pullT - 0.12) / 0.55, 0, 1));
+  dot.style.background = "rgb(" +
+    Math.round(lerp(20, 10, dotDark)) + "," +
+    Math.round(lerp(24, 12, dotDark)) + "," +
+    Math.round(lerp(28, 14, dotDark)) + ")";
+
+  /* 小尾巴：链式延迟跟随主圆点；主圆点停下后逐个并入并消失；
+     主圆点长大成圆钮（直径 > 24）后尾巴淡出 */
+  var mainPx = { x: dotX / 100 * stageW, y: dotY / 100 * stageH };
+  var trailFade = clamp(1 - (dt[2] - 24) / 36, 0, 1) * (1 - pullT);
+  trailDist = 0;
+  var follow = mainPx;
+  for(var ti = 0; ti < trails.length; ti++){
+    if(!trailPos[ti]) trailPos[ti] = { x: follow.x, y: follow.y };
+    var tp = trailPos[ti];
+    tp.x += (follow.x - tp.x) * TRAIL_LAG[ti];
+    tp.y += (follow.y - tp.y) * TRAIL_LAG[ti];
+    var dist = Math.hypot(follow.x - tp.x, follow.y - tp.y);
+    if(dist < 0.6){ tp.x = follow.x; tp.y = follow.y; dist = 0; }
+    trailDist = Math.max(trailDist, dist);
+    var tEl = trails[ti];
+    tEl.style.width = TRAIL_SIZE[ti] + "px";
+    tEl.style.height = TRAIL_SIZE[ti] + "px";
+    tEl.style.transform =
+      "translate3d(calc(-50% + " + tp.x.toFixed(1) + "px),calc(-50% + " + tp.y.toFixed(1) + "px),0)";
+    tEl.style.opacity =
+      (TRAIL_ALPHA[ti] * clamp((dist - 1.5) / 12, 0, 1) * trailFade).toFixed(3);
+    follow = tp;
+  }
+
+  siteHeader.style.opacity=1-pullE;
+  siteHeader.inert = p>2.35;
+  stage.style.opacity=1-pullE;
+  document.querySelector('.bgs').style.visibility=p>=3?'hidden':'visible';
+}
+function loop(){
+  busy=false;
+  if(reduced.matches){shown=target;render(target);return} if(shown < 0) shown = target;
+  if(jumping){
+    shown += (N - shown) * 0.14;
+    if(Math.abs(N - shown) < 0.001) shown = N;
+    render(shown);
+    return;
+  }
+  var diff = target - shown;
+  vel = vel * 0.82 + diff * 0.18;
+  if(Math.abs(diff) > 0.0004 || Math.abs(vel) > 0.0004){
+    shown += diff * 0.2;
+    if(Math.abs(target - shown) < 0.0004) shown = target;
+    render(shown);
+    schedule();
+  } else if(trailDist > 0.6){schedule();
+    render(shown);
+  }
+}
+window.addEventListener("scroll", readProgress, {passive:true});
+window.addEventListener("resize", function(){
+  if(jumping) return;
+  shown = -1; trailPos = [null, null, null]; readProgress();
+});
+readProgress(); shown = target; render(shown);
+})();
+</script>
+<script>(()=>{
+const $=s=>document.querySelector(s),reduce=matchMedia('(prefers-reduced-motion:reduce)')
+const time=()=>$('#clock').textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false})
+time();setInterval(time,20000)
+$('#turn').onclick=()=>[...document.querySelectorAll('.track section'),$('#portfolio')][Math.min(3,Math.round(scrollY/innerHeight)+1)].scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
+const c=$('canvas'),g=c.getContext('2d'),hero=$('.hero')
+let W,H,U=.73,V=.45,x=U,y=V,active=false,id=0,last=-90
+function size(){W=c.clientWidth;H=c.clientHeight;const d=Math.min(devicePixelRatio,1.6);c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);paint(performance.now())}
+function paint(ms){
+ const t=ms*.00036,small=W<730
+ x+=(U-x)*.07;y+=(V-y)*.07;g.clearRect(0,0,W,H)
+ g.save();g.translate(W*(small?.65:.77)+W*.12*(x-.6),H*(small?.24:.45)+H*.15*(y-.45));g.rotate(-.4+.1*Math.sin(t*.5))
+ const w=small?W*1.38:W*.75,h=small?H*.55:H*.85
+ g.scale(w/900,h/580)
+ for(let j=0;j<4;j++){
+ g.save();g.translate(145*Math.sin(t+j*2),82*Math.cos(t*1.3+j));g.rotate(.35*Math.sin(j+t));g.scale(1,.45+.12*Math.sin(j+t))
+ let a=g.createRadialGradient(0,0,0,0,0,400)
+ a.addColorStop(0,['#419effa1','#a0dffda1','#94aaf887','#d2feffea'][j]);a.addColorStop(1,'#a2dfff00');g.fillStyle=a;g.fillRect(-410,-410,820,820);g.restore()
+ }
+ const letters='yuye·北海~≈+01　声.光:　　'
+ g.font='12px monospace'
+ for(let i=-35;i<35;i++){
+ let u=i*13,mid=70*Math.sin(t+u/143)+30*Math.sin(t*.8-u/93)
+ for(let j=-11;j<=11;j++){
+ const alpha=Math.max(0,1-Math.abs(i)/35)*(1-Math.abs(j)/12)*(.52+.26*Math.cos(i*.23+j*.34-t*2))
+ g.fillStyle='rgba(23,91,171,'+alpha+')';g.fillText(letters[(i+35+j*57+700+Math.floor(t*3+Math.sin(i)))%letters.length],u,mid+j*(12+2*Math.sin(t+u/100)))
+ }}
+ g.restore()
+}
+function frame(ms){if(!active||reduce.matches)return;if(ms-last>=33){last=ms;paint(ms)}id=requestAnimationFrame(frame)}
+new ResizeObserver(size).observe(c)
+new IntersectionObserver(([e])=>{active=e.isIntersecting;cancelAnimationFrame(id);if(active)frame(performance.now())}).observe(hero)
+hero.onpointermove=e=>{const b=c.getBoundingClientRect();U=(e.clientX-b.left)/W;V=(e.clientY-b.top)/H}
+const pics=[['10','放学以后','rail'],['12','蓝白列车','rail'],['00','向海而生','sea'],['20','檐下有山海','eaves']]
+let i=0
+function choose(n){i=(n+4)%4;let [src,title,slug]=pics[i];$('#picture').src='photo'+src+'.webp';$('#picture').alt=title;$('#caption').href='https://www.ggpqq.cn/'+slug+'.html';$('#caption').textContent='北海 · '+title+' ↗';$('#count').textContent='0'+(i+1)+' / 04'}
+$('#prev').onclick=()=>choose(i-1);$('#next').onclick=()=>choose(i+1)
+$('#zoom').onclick=()=>{$('#viewer img').src=$('#picture').src;$('#viewer').showModal()}
+$('#read').onclick=()=>$('#issue').showModal()
+document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}})
+let bottom=()=>scrollY+innerHeight>=document.documentElement.scrollHeight-3&&!$('dialog[open]'),ready=false,start=null,timeout
+function check(){ready=false;clearTimeout(timeout);if(bottom())timeout=setTimeout(()=>ready=true,450)}
+addEventListener('scroll',check,{passive:true})
+function enter(){if(ready&&bottom()&&!reduce.matches){ready=false;location.assign('https://www.ggpqq.cn/blog/')}}
+addEventListener('wheel',e=>{if(e.deltaY>15&&!e.ctrlKey)enter()},{passive:true})
+addEventListener('touchstart',e=>{start=ready&&bottom()?e.touches[0].clientY:null},{passive:true})
+addEventListener('touchend',e=>{if(start!==null&&start-e.changedTouches[0].clientY>65)enter()},{passive:true})
+})()
+</script></body>
+</html>
