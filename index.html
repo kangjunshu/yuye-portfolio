@@ -213,11 +213,28 @@ footer{font-size:12px;gap:12px}.heading{margin-top:22px}
 html.free{scroll-snap-type:none}
 .glow{background:radial-gradient(ellipse 45% 60% at 82% 5%,#93ccff4d,transparent)}
 @media(max-width:760px){.glow{background:radial-gradient(ellipse 70% 60% at 85% 10%,#99ccff69,transparent)}}
+
+body:not(.insideSite) #siteHeader nav,.insideSite .opening-mark{display:none}
+.opening-mark{display:inline-block;margin:6px clamp(22px,4.5vw,48px);padding:6px 0;pointer-events:auto;font:600 19px/1.5 var(--serif);letter-spacing:.015em;color:#17202b}
+#turn,#turn:hover{border:0;background:none;box-shadow:none;color:rgba(255,255,255,.78);width:44px;height:44px;left:calc(50% - 22px);bottom:calc(4vh + env(safe-area-inset-bottom));display:grid;place-items:center;font-size:0}
+#turn[hidden]{display:none}
+#turn:after{content:"";display:block;width:10px;height:10px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}
+.block .title{font-weight:800;line-height:1.13;letter-spacing:.01em;font-size:clamp(62px,7vw,108px)}
+@media(max-width:760px){.block .title{font-size:16vw}.opening-mark{font-size:17px;margin-top:3px}}
+.welcome{box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;align-content:center;padding:60px 0 9vh}
+.welcome>:is(small,h2,p){width:100%}
+.glow{height:76vh;height:76svh}
+.welcome h2{font-size:clamp(36px,3.3vw,48px);margin:14px 0 10px}
+#portfolio .welcome p{margin-bottom:21px}
+@media(max-width:760px){.welcome{padding:68px 3vw 5vh}.welcome h2{font-size:33px;margin:10px 0 8px}.glow{height:55svh}.welcome a{margin-right:15px}.wrap{width:90%}}
+.heading{margin:56px 0 20px}.heading a{font-size:13px;color:#365778}
+.profile{padding:30px 0}.lower{column-gap:54px}footer{margin-top:54px}
+@media(max-width:760px){.heading{margin:38px 0 16px}.profile{padding:23px 0}footer{margin-top:36px}}
 </style>
 </head>
 <body>
 
-<header id="siteHeader"><nav><a href="#first" class="brand"><img src="yuye.jpeg" alt="">裕野</a><a href="#portfolio">首页</a><a href="#works">作品</a><a href="#play">游叙</a><a href="#journal">近作</a><a href="https://www.ggpqq.cn/blog/">博客 ↗</a></nav></header><button id="turn" aria-label="下一页">↓</button>
+<header id="siteHeader"><a class="opening-mark" href="#portfolio" aria-label="Yu Ye">Yu Ye</a><nav><a href="#first" class="brand"><img src="yuye.jpeg" alt="">裕野</a><a href="#portfolio">首页</a><a href="projects.html">项目</a><a href="#play">游叙</a><a href="#journal">近作</a><a href="https://www.ggpqq.cn/blog/">博客 ↗</a></nav></header><button id="turn" aria-label="下一页">↓</button>
 
 <div class="bgs" id="bgs" aria-hidden="true">
   <div class="bg"><img src="sea1.webp" alt="" fetchpriority="high" /></div>
@@ -232,17 +249,17 @@ html.free{scroll-snap-type:none}
 <div class="stage" id="stage">
   <section class="block p1">
     <h1 class="title">YUYE<br />裕野<em>。</em></h1>
-    <p class="sub">传奇太遥远，<span class="circ">良夜已来临</span>。</p>
+  
   </section>
 
   <section class="block">
-    <h2 class="title">话筒前，<br />我叫裕野<em>。</em></h2>
-    <p class="sub">录完最后一句，再听一会儿风。</p>
+    <h2 class="title">从河南<em>，</em></h2>
+  
   </section>
 
   <section class="block">
-    <h2 class="title">从河南<br />到北海<em>。</em></h2>
-    <p class="sub">从前听惯了麦浪，<br />如今，窗外是潮声。</p>
+    <h2 class="title">到北海<em>。</em></h2>
+  
   </section>
 
   <div class="trail" aria-hidden="true"></div>
@@ -256,18 +273,18 @@ html.free{scroll-snap-type:none}
 <div class="wrap">
 <section class="welcome" id="about">
 <small><i></i> 广西 · 北海　<time id="clock"></time></small>
-<h2>你好，我是裕野<span>。</span></h2>
-<p>从河南来到北海，读播音与主持艺术。<br>用镜头记下身边的人，也写一些可以走进去的故事。</p>
-<a href="https://www.ggpqq.cn/about/">关于我 ↗</a> <a href="https://github.com/kangjunshu">GitHub ↗</a>
+<h2>裕野<span>。</span></h2>
+<p>传奇太遥远，良夜已来临。</p>
+<a href="projects.html">浏览项目 ↗</a> <a href="https://www.ggpqq.cn/about/">关于我 ↗</a> <a href="https://github.com/kangjunshu">GitHub ↗</a>
 </section>
 <div class="profile">
 <dl><div><dt>所在</dt><dd>北海艺术设计学院</dd></div><div><dt>专业</dt><dd>播音与主持艺术</dd></div><div><dt>校内</dt><dd>校记者团</dd></div><div><dt>来自</dt><dd>河南驻马店</dd></div></dl>
 <div class="kit"><span>常用工具</span><ul class="tools"><li title="Photoshop"><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#001e36" rx="42.5"/><path fill="#31a8ff" d="M57.644 175.035V65.297q0-1.201 1.031-1.202l1.087-.003l1.858-.02l2.582-.051l8.65-.183l9.275-.172q4.893-.085 9.702-.086q13.05 0 21.982 3.263a38.1 38.1 0 0 1 14.34 8.758a33.6 33.6 0 0 1 7.814 12.108a40.2 40.2 0 0 1 2.405 13.824q0 13.741-6.355 22.669a35.9 35.9 0 0 1-16.6 12.756l-.573.21c-6.973 2.601-14.695 3.541-23.164 3.6l-1.316.004l-1.953-.01l-.985-.014l-1.098-.026l-.662-.026l-.402-.021l-.989-.036l-1.209-.025l-1.82-.013l-.405-.001v34.263a1.366 1.366 0 0 1-1.546 1.546H58.847q-1.204.001-1.203-1.374M80.84 84.703v35.792q2.23.173 4.12.172h5.668a40.3 40.3 0 0 0 11.533-1.727l.746-.233a18.5 18.5 0 0 0 8.759-5.668q3.228-3.807 3.344-10.492l.005-.499c.09-3.322-.774-6.6-2.491-9.445a16 16 0 0 0-7.47-6.097a31.8 31.8 0 0 0-12.537-2.146l-2.178.006l-1.374.012l-1.311.017l-1.85.036l-1.35.038l-.701.026l-.937.044l-.798.049l-.455.036l-.393.038l-.173.02zm123.93 29.284a40.2 40.2 0 0 0-9.458-3.442l-.76-.164a54.3 54.3 0 0 0-11.009-1.363l-.926-.011a22.2 22.2 0 0 0-6.44.773a5.8 5.8 0 0 0-3.35 2.146a5.4 5.4 0 0 0-.858 2.92a4.56 4.56 0 0 0 1.03 2.747a11.7 11.7 0 0 0 3.235 2.637l.372.197a72 72 0 0 0 7.556 3.52a75 75 0 0 1 16.4 7.814a24.94 24.94 0 0 1 8.416 8.845a23.6 23.6 0 0 1 2.49 10.99a24.7 24.7 0 0 1-4.122 14.169a27.1 27.1 0 0 1-11.936 9.53q-7.556 3.32-18.557 3.432l-.762.004a70 70 0 0 1-13.556-1.188l-.956-.186a46.3 46.3 0 0 1-10.905-3.435a2.22 2.22 0 0 1-1.202-1.89v-18.718a1.01 1.01 0 0 1 .43-.945a.83.83 0 0 1 .944.086a45.9 45.9 0 0 0 13.223 5.238a54.5 54.5 0 0 0 12.537 1.632q6.009 0 8.844-1.546a4.86 4.86 0 0 0 2.834-4.465q0-2.23-2.576-4.293q-1.08-.864-3.097-1.88l-.643-.316l-.686-.323l-.36-.164l-.754-.334l-.393-.17l-.82-.344l-.427-.175l-.886-.355l-.46-.18l-.953-.367l-.997-.373a63 63 0 0 1-15.199-7.728a26.2 26.2 0 0 1-8.071-9.016a23.7 23.7 0 0 1-2.49-10.905a24.6 24.6 0 0 1 3.606-12.88c2.7-4.27 6.576-7.67 11.163-9.788q7.555-3.776 18.89-3.779a83.6 83.6 0 0 1 13.224.945a34.7 34.7 0 0 1 9.206 2.49c.473.136.854.485 1.03.945c.117.419.174.852.172 1.288v17.345c.025.41-.172.803-.515 1.03a1.66 1.66 0 0 1-1.478 0"/></svg><span>Photoshop</span></li><li title="Illustrator"><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#300" rx="42.5"/><path fill="#ff9a00" d="M124.054 149.79h-39.67l-8.072 25.073a2.02 2.02 0 0 1-2.061 1.546H54.158q-1.718 0-1.202-1.89l34.347-98.918q.515-1.545 1.03-3.52c.45-2.292.68-4.62.687-6.955a1.063 1.063 0 0 1 1.202-1.203h27.306q1.2 0 1.374.86l38.983 109.908q.515 1.72-1.03 1.718h-22.326a1.59 1.59 0 0 1-1.717-1.202zm-33.488-21.638H117.7l-.387-1.277l-.621-2.022l-.443-1.42l-.707-2.236l-1.503-4.707l-1.322-4.173l-3.433-10.87a334 334 0 0 1-2.46-8.138l-.628-2.21l-.734-2.613l-1.12-4.05l-.21-.763h-.171a139 139 0 0 1-3.136 12.23l-2.548 8.196l-1.402 4.528l-1.415 4.584q-.383 1.242-.765 2.456l-.76 2.398l-.756 2.342l-.752 2.284l-.748 2.227q-.372 1.1-.743 2.17zm90.501-46.025a12.46 12.46 0 0 1-9.445-3.778a13.6 13.6 0 0 1-3.607-9.789a12.6 12.6 0 0 1 3.864-9.53a13.27 13.27 0 0 1 9.165-3.697l.366.004q6.183 0 9.704 3.692a13.26 13.26 0 0 1 3.52 9.531a13.4 13.4 0 0 1-3.692 9.79a13.18 13.18 0 0 1-9.508 3.79zm-11.85 92.564V92.603q-.001-1.546 1.374-1.546h21.124q1.373 0 1.374 1.546v82.088q0 1.72-1.374 1.718h-20.952q-1.464 0-1.541-1.542z"/></svg><span>Illustrator</span></li><li title="Premiere Pro"><svg viewBox="0 0 256 256"><path fill="#00005b" d="M45.333 0h165.334C235.733 0 256 20.267 256 45.333v158.934c0 25.066-20.267 45.333-45.333 45.333H45.333C20.267 249.6 0 229.333 0 204.267V45.333C0 20.267 20.267 0 45.333 0"/><path fill="#99f" d="M60.8 175.04V65.28c0-.747.32-1.173 1.067-1.173l1.548-.003l1.198-.01l.845-.016l.9-.023l.967-.034l.515-.021c.96-.04 1.935-.065 2.93-.086l3.055-.064q.521-.012 1.051-.028l1.07-.035q1.44-.052 2.952-.08l3.093-.055l2.141-.047l1.095-.032c2.204-.07 4.361-.094 6.502-.102l3.204-.004c8.747 0 16 1.066 21.974 3.306A38.1 38.1 0 0 1 131.2 75.52a34 34 0 0 1 7.787 12.16c1.6 4.48 2.453 9.067 2.453 13.867q0 13.76-6.4 22.72c-4.267 5.973-10.24 10.453-17.173 13.013c-7.012 2.578-14.721 3.56-23.128 3.623H91.69l-1.187-.012l-.761-.018l-.448-.019l-.402-.024l-.359-.03a16 16 0 0 0-.692-.052l-.52-.023l-.57-.015l-.951-.013l-1.853-.004v34.24c.106.747-.427 1.387-1.174 1.494H62.08c-.853 0-1.28-.427-1.28-1.387m23.253-90.347v35.84l1.254.09a43 43 0 0 0 2.906.124h5.654c4.16 0 8.32-.64 12.266-1.92c3.414-.96 6.4-2.987 8.747-5.654c2.24-2.666 3.307-6.293 3.307-10.986a17.56 17.56 0 0 0-2.454-9.494c-1.737-2.657-4.161-4.727-7.082-5.928l-.384-.152c-3.947-1.6-8.214-2.24-12.587-2.133l-2.466.003l-1.159.007l-1.107.015l-1.051.024q-.769.02-1.47.058a37 37 0 0 0-.688-.028l-.639-.014l-.3-.002l-.566.003l-.514.014l-.238.01l-.437.025l-.384.03l-.173.016l-.303.035zm72.32 6.187h18.667c1.007 0 1.825.666 2.182 1.549l.058.158c.32.853.533 1.706.64 2.666c.213 1.067.427 2.24.533 3.307l.09 1.032c.07.881.124 1.818.124 2.808a39.7 39.7 0 0 1 10.82-8.849l.593-.324c4.907-2.774 10.56-4.16 16.213-4.16c.747-.107 1.387.426 1.494 1.173v21.227c0 .853-.534 1.173-1.707 1.173c-3.584-.1-7.26.173-10.77.903l-.75.164q-4.64.96-8.96 2.88c-2.027.96-3.947 2.24-5.44 3.946v54.4c0 1.067-.427 1.494-1.387 1.494H157.76c-.853.106-1.6-.427-1.707-1.28v-59.52c0-2.56 0-5.227-.106-8l-.064-2.08l-.086-4.16q-.024-1.04-.064-2.08c0-2.454-.213-4.8-.426-7.254c-.107-.533.213-1.066.746-1.173c0-.091.157-.104.269-.04z"/></svg><span>Premiere Pro</span></li><li title="After Effects"><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#00005b" rx="42.5"/><path fill="#99f" d="M102.843 149.333H63.172L55.1 174.454a2.02 2.02 0 0 1-1.901 1.547L32.947 176q-1.72 0-1.202-1.89l34.347-98.509l.343-1.035l.114-.354l.23-.74c.114-.382.228-.787.343-1.226c.45-2.291.68-4.62.687-6.955a1.063 1.063 0 0 1 1.202-1.202h27.306q1.2 0 1.374.859l38.983 109.335q.515 1.718-1.03 1.717h-22.326a1.59 1.59 0 0 1-1.717-1.202zm-33.488-21.181h27.134l-.387-1.277l-.621-2.022l-.909-2.896l-1.745-5.467l-1.662-5.254l-3.092-9.789a336 336 0 0 1-2.46-8.138l-.878-3.096l-.948-3.393l-.866-3.147h-.172a139 139 0 0 1-3.136 12.23l-1.16 3.723l-2.79 9l-1.414 4.585q-.383 1.242-.765 2.456l-.76 2.398l-.756 2.342l-.752 2.284l-.748 2.227q-.559 1.65-1.113 3.234m130.518 11.404h-33.831a24.1 24.1 0 0 0 3.263 9.461a17.67 17.67 0 0 0 7.813 6.44a32.6 32.6 0 0 0 13.653 2.676a62 62 0 0 0 11.077-1.216a40.8 40.8 0 0 0 9.523-2.482q.859-.685.86.858v16.315c.028.445-.061.889-.259 1.288c-.196.312-.46.576-.772.773a43.7 43.7 0 0 1-10.64 3.17a75.5 75.5 0 0 1-15.113 1.287q-11.814 0-19.917-3.545l-.52-.233a36.4 36.4 0 0 1-13.394-10.132a39.7 39.7 0 0 1-7.385-13.996A55.1 55.1 0 0 1 142 134.678a54.1 54.1 0 0 1 2.662-16.916a44.2 44.2 0 0 1 7.985-14.597a38.4 38.4 0 0 1 12.88-10.133c5.037-2.46 10.991-3.343 17.86-3.343a38.8 38.8 0 0 1 16.573 3.263a29.2 29.2 0 0 1 11.248 8.495a39 39 0 0 1 6.354 12.107a43.2 43.2 0 0 1 2.061 13.052q0 3.78-.257 6.87l-.153 1.764l-.16 1.674l-.095.848l-.022.179a1.556 1.556 0 0 1-1.545 1.374l-.471.01l-.587.03l-.457.033l-1.068.091l-.938.093q-.383.04-.795.075l-.851.067l-.909.06l-.965.05l-1.022.043l-.533.018l-1.107.03c-1.095.027-2.217-.041-3.368-.125l-1.746-.128a40 40 0 0 0-2.7-.106m-33.831-15.645h23.386l1.992-.013l1.354-.019l.877-.02l.984-.034a6 6 0 0 0 2.49-.825v-1.03a13.7 13.7 0 0 0-.686-3.95a14.03 14.03 0 0 0-13.91-9.79a14.92 14.92 0 0 0-14.169 8.072a24.8 24.8 0 0 0-2.318 7.61"/></svg><span>After Effects</span></li><li title="InDesign"><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#49021f" rx="42.5"/><path fill="#f36" d="M92.969 65.297v109.394q0 1.718-1.546 1.718h-20.78q-1.376 0-1.373-1.718V65.297q0-1.373 1.545-1.374h20.78a1.215 1.215 0 0 1 1.385 1.233zm62.586 112.818l-1.106.011a53.2 53.2 0 0 1-22.926-4.808a36.45 36.45 0 0 1-16.057-14.512q-5.698-9.464-5.836-23.59l-.003-.71a44.84 44.84 0 0 1 5.84-22.497a42.87 42.87 0 0 1 16.443-16.183l.558-.304q11.16-6.182 26.962-6.182l.222.001l.493.011l.558.022l.623.032l.687.043l.751.055l1.697.139l.464.04v-33.83q0-1.201 1.03-1.203h21.639a.91.91 0 0 1 1.03 1.03v101.495a85 85 0 0 0 .258 6.354l.162 2.214l.143 2.061l.124 1.907a1.775 1.775 0 0 1-1.03 1.718a85.2 85.2 0 0 1-17.345 5.151a93 93 0 0 1-15.38 1.535m9.37-21.284v-46.883a17 17 0 0 0-2.833-.515a34 34 0 0 0-3.521-.172c-4.168-.041-8.286.9-12.021 2.748a23.5 23.5 0 0 0-9.016 7.9q-3.522 5.151-3.521 13.567a30.3 30.3 0 0 0 1.803 10.99a20.9 20.9 0 0 0 4.809 7.557a18.3 18.3 0 0 0 7.213 4.293a28.3 28.3 0 0 0 8.844 1.375q2.403 0 4.465-.173a18.4 18.4 0 0 0 3.248-.54z"/></svg><span>InDesign</span></li><li title="Lightroom"><svg viewBox="0 0 256 256"><rect width="256" height="249.6" fill="#001e36" rx="42.5"/><path fill="#31a8ff" d="M134.443 176.409H66.78q-1.719 0-1.717-1.89V65.47a1.366 1.366 0 0 1 1.545-1.546H87.56a1.064 1.064 0 0 1 1.202 1.203v89.645h49.287q1.545 0 1.203 1.545l-3.092 18.547a1.64 1.64 0 0 1-.687 1.288a2.3 2.3 0 0 1-1.03.258m17-85.352h18.719c1.044.01 1.956.71 2.232 1.718a8.3 8.3 0 0 1 .86 2.404q.358 1.659.514 3.349q.17 1.803.172 3.864a40.1 40.1 0 0 1 11.42-9.188a32.15 32.15 0 0 1 15.886-3.864a1.366 1.366 0 0 1 1.545 1.546v20.78q0 1.203-1.717 1.202a43.36 43.36 0 0 0-20.179 3.606a18.2 18.2 0 0 0-5.753 3.95v54.44q0 1.545-1.374 1.545h-20.78a1.517 1.517 0 0 1-1.717-1.717v-59.077q0-2.157-.028-4.457l-.035-2.334q-.01-.593-.023-1.194a418 418 0 0 0-.178-6.263l-.08-2.066a54.5 54.5 0 0 0-.686-7.041a.987.987 0 0 1 1.075-1.227z"/></svg><span>Lightroom</span></li><li title="Audition"><b>Au</b><span>Audition</span></li><li title="Final Cut Pro"><img src="final.png" alt=""><span>Final Cut Pro</span></li><li title="可画"><b class="canva">C</b><span>可画</span></li><li title="剪映"><img src="cut.jpg" alt=""><span>剪映</span></li></ul></div></div>
 <section id="works">
-<div class="heading"><h2>作品选集</h2><span>01　/　WORK</span></div>
+<div class="heading"><h2>选集</h2><a href="projects.html">全部项目 ↗</a></div>
 <div class="workgrid">
 <div class="archive"><div class="group"><h3>影像与版式</h3><span>北海　2026</span></div>
-<p>沿着海岸、铁轨和校园，收集一天里的光。</p>
+<p>点击照片查看大图</p>
 <div class="thumbs">
 <button data-pic="0"><img src="photo00.webp" alt="">渔港</button>
 <button data-pic="1"><img src="photo10.webp" alt="">铁轨</button>
@@ -285,12 +302,12 @@ html.free{scroll-snap-type:none}
 <button data-game="4" data-type="scroll"><span>走进演播室</span><small>十二幕漫画　＋</small></button></div></div></div>
 </section>
 <div class="lower">
-<section id="projects"><div class="heading"><h2>在做的事</h2><span>02　/　LAB</span></div>
+<section id="projects"><div class="heading"><h2>校园与研究</h2></div>
 <a class="entry" href="https://kangjunshu.github.io/by-press-handbook/"><div>记者团培训手册<p>视频制作、现场分工与团队协作</p></div>↗</a>
 <a class="entry" href="https://www.ggpqq.cn/sibe/"><div>绣见北疆<p>锡伯族刺绣课题组 · 英文文献与本地模型</p></div>↗</a>
 <a class="entry" href="https://kangjunshu.github.io/ggpqq-home-demo/"><div>个人站初稿<p>Muse · 七屏水彩与逐字转场</p></div>↗</a>
 </section>
-<section id="journal"><div class="heading"><h2>近作</h2><span>03　/　NOTES</span></div>
+<section id="journal"><div class="heading"><h2>近作</h2></div>
 <a class="entry" href="https://www.ggpqq.cn/paper/"><div>毕业那天，钟走了三秒<p>校门口到早高峰，中间少了四年。</p></div>↗</a>
 <a class="entry" href="https://www.ggpqq.cn/fuyou/"><div>夜已深，耳机里还有人<p>听周深的《浮游》，写给耳机那头的朋友。</p></div>↗</a>
 <a class="entry" href="https://www.ggpqq.cn/xian/"><div>在长安，等你下课<p>去西安的第一件事，是去学校门口等人。</p></div>↗</a>
