@@ -1,4 +1,4 @@
-@font-face{font-family:Body;src:url(folio.woff);font-display:swap}
+@font-face{font-family:Body;src:url(air.woff);font-display:swap}
 @font-face{font-family:Book;src:url(book.woff);font-display:swap}
 @font-face{font-family:Latin;src:url(latin.woff);font-display:swap}
 @font-face{font-family:DM;src:url(dm-sans.woff);font-display:swap}
@@ -235,3 +235,67 @@ nav button:focus:not(:hover){color:var(--ink)}
 .stills{border:1px solid var(--line);padding:16px;gap:16px;border-radius:19px}
 #hero h1 em{display:inline-block}
 #mode .icon{stroke-width:1.55}
+
+/* Two opening panels dissolve into the same viewport as the portfolio. */
+.home{--arrival:0;--gap:clamp(92px,15svh,154px)}
+#opening{height:300svh;margin-bottom:-100svh}
+.scene{opacity:calc(1 - var(--arrival))}
+.home #portfolio{margin-top:0;overflow:visible;border-radius:0;box-shadow:none;background:transparent}
+#hero>div,#silk{opacity:var(--arrival);transform:translateY(var(--offset,0px))}
+#hero>div{transform:translateY(calc(var(--offset,0px) + (1 - var(--arrival))*24px))}
+.home:not(.free) header{transform:translateY(var(--offset,0px))}
+#silk{mask-image:linear-gradient(#000 54%,transparent 96%)}
+#hero{position:static}
+#portfolio footer{padding-bottom:calc(var(--gap) + 72px)}
+#gate{box-shadow:none}
+#spectrum{position:absolute;height:var(--gap);width:var(--col);inset:auto 0 calc(100% + 28px);margin:auto;pointer-events:none}
+#portfolio .files{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#portfolio .files details{margin:0;border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 62%,var(--paper));padding:0 22px;border-radius:16px}
+#portfolio .files details[open]{background:var(--paper)}
+#portfolio .files summary{font-size:17px;gap:12px;padding:21px 0}
+#portfolio .files summary .folio{color:var(--muted);width:21px;height:21px}
+#portfolio .files details[open] .folio,#portfolio summary:hover .folio{color:var(--accent)}
+#portfolio .files .empty{margin:14px 0 24px}
+#portfolio .files .row{font-size:16px;padding:17px 0}
+#portfolio .files .row:last-child{border-bottom:0}
+#portfolio .files summary+.row{border-top:1px solid var(--line)}
+#portfolio .stills{padding:0;border:0;margin-bottom:24px}
+#portfolio .pages{margin:0;border-radius:16px}
+#portfolio h2{margin-bottom:26px}
+#portfolio section:not(#hero){margin-block:clamp(84px,12vh,132px)}
+#portfolio .lead{margin-bottom:26px}
+.grid{gap:16px}
+.grid>a{padding:13px 13px 18px;border:1px solid var(--line);border-radius:17px}
+.grid figure{border-radius:10px}
+.grid h3,.grid p{margin-inline:5px}
+.filters{margin-bottom:22px}
+@media(max-width:700px){
+ #portfolio .files{grid-template-columns:1fr;gap:12px}
+ #portfolio .files details{padding:0 17px;border-radius:14px}
+ #portfolio .files summary{font-size:16px;padding:16px 0}
+ #portfolio .stills{gap:14px}
+ #portfolio .stills img{border-radius:10px}
+ #portfolio h2{margin-bottom:20px}
+ .filters{gap:2px}.filters button{padding:6px 9px}
+}
+@keyframes showPanel{from{opacity:0}to{opacity:1}}
+@keyframes hidePanel{from{opacity:1}to{opacity:0}}
+dialog[open],dialog[open]::backdrop{animation:showPanel .34s ease both}
+dialog[open].closing,dialog[open].closing::backdrop{animation:hidePanel .26s .07s ease both}
+#links a,#results a,#search input{animation:showPanel .3s ease both;animation-delay:calc(.06s + var(--i,0)*36ms)}
+dialog.closing #links a,dialog.closing :is(#search input,#results a){animation:hidePanel .19s ease both;animation-delay:calc((5 - var(--i,0))*21ms)}
+@media(prefers-reduced-motion:reduce){#spectrum{display:none}}
+#portfolio .files .schools{display:grid;gap:20px;margin:6px 0 16px}
+#portfolio .files .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin:8px 0 18px}
+#portfolio .files .tools li{flex-direction:row;white-space:normal;font-size:12px}
+#portfolio .files .tools :is(img,svg,b){width:19px;height:19px;flex:none}
+#portfolio .files .empty{gap:16px}
+#portfolio .files .inside,.files article{overflow-wrap:anywhere}
+#portfolio .files .row small{white-space:nowrap}
+#portfolio .files summary{font-weight:500}
+@media(max-width:460px){
+ .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+ .filters button{padding:7px 8px;gap:4px}
+ .filters sup{font-size:10px}
+}
+#hero>div{opacity:var(--caption,0)}
